@@ -485,7 +485,43 @@ def send_github(title, message):
 # ==================================================
 # MAIN WATCHER
 # ==================================================
+def run_notification_test():
 
+    print("Starting notification channel tests...")
+
+    title = "CEnT-S Watch 2.0 - TEST"
+    message = (
+        "This is a TEST notification.\n\n"
+        "Your CEnT-S Watch notification system "
+        "is being tested.\n\n"
+        "This is NOT a real slot opening."
+    )
+
+    channels = {
+        "ntfy": lambda: send_ntfy(title, message),
+        "email": lambda: send_email(title, message),
+        "github": lambda: send_github(title, message)
+    }
+
+    failures = []
+
+    for name, operation in channels.items():
+
+        print(f"Testing {name}...")
+
+        if retry_delivery(operation):
+            print(f"{name}: TEST SUCCESS")
+        else:
+            print(f"{name}: TEST FAILED")
+            failures.append(name)
+
+    if failures:
+        raise RuntimeError(
+            "Notification tests failed: "
+            + ", ".join(failures)
+        )
+
+    print("ALL THREE NOTIFICATION TESTS PASSED!")
 def main():
 
     print("=" * 45)
