@@ -1,35 +1,159 @@
-name: CEnT-S watcher
+
+name: CEnT-S Watch 2.0
+
 on:
   schedule:
     - cron: "*/5 * * * *"
+
   workflow_dispatch:
+
 permissions:
   contents: write
+
 concurrency:
   group: cents-watch
   cancel-in-progress: false
+
 jobs:
   check:
+    name: Check CEnT-S availability
+
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+
     steps:
-      - uses: actions/checkout@v4
-      - name: Check calendar
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run CEnT-S watcher
+        id: watcher
+
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-        run: python3 cents_watcher.py
-      - name: Save state
+
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+
+          ALERT_EMAIL_FROM: ${{ secrets.ALERT_EMAIL_FROM }}
+          ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
+
+        run: python cents_watcher.py
+
+      - name: Save notification state
+        id: save_state
+
+        if: ${{ always() && steps.watcher.outcome != 'skipped' }}
+
         run: |
           git config user.name "watcher-bot"
           git config user.email "watcher-bot@users.noreply.github.com"
-          git add cents_state.json 2>/dev/null || true
-          git diff --cached --quiet || (git commit -m "update state" && git pull --rebase -X theirs origin main && git push)
-      - name: Ping monitor
+
+          git add cents_state.json
+
+          if git diff --cached --quiet; then
+            echo "No state changes."
+            exit 0
+          fi
+
+          git commit -m "Update CEnT-S notification state"
+
+          git pull --rebase origin main
+
+          git push origin HEAD:main
+
+      - name: Ping Healthchecks
+        if: ${{ steps.watcher.outcome == 'success' && steps.save_state.outcome == 'success' }}
+
         env:
           HC_PING_URL: ${{ secrets.HC_PING_URL }}
-        run: curl -fsS --retry 3 "$HC_PING_URL"
-      - name: Alert on failure
+
+        run: |
+          if [ -z "$HC_PING_URL" ]; then
+            echo "Healthchecks URL not configured."
+            exit 1
+          fi
+
+          curl --fail --silent --show-error \
+            --retry 3 \
+            --retry-all-errors \
+            --retry-delay 2 \
+            "$HC_PING_URL"
+
+      - name: Notify workflow failure
         if: failure()
+
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+
+          ALERT_EMAIL_FROM: ${{ secrets.ALERT_EMAIL_FROM }}
+          ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
+
         run: |
-          curl -H "Priority: urgent" -d "CEnT-S watcher FAILED - check GitHub Actions" "ntfy.sh/$NTFY_TOPIC"
+          if [ -n "$NTFY_TOPIC" ]; then
+            curl --silent --show-error \
+              --retry 2 \
+              -H "Title: CEnT-S Watch FAILED" \
+              -H "Priority: urgent" \
+              -d "CEnT-S monitoring failed. Check GitHub Actions." \
+              "https://ntfy.sh/$NTFY_TOPIC" || true
+          fi
+
+          python - <<'PY'
+          import os
+          import smtplib
+          import ssl
+          from email.message import EmailMessage
+
+          host = os.getenv("SMTP_HOST", "")
+          port = int(os.getenv("SMTP_PORT") or "587")
+          username = os.getenv("SMTP_USERNAME", "")
+          password = os.getenv("SMTP_PASSWORD", "")
+          sender = os.getenv("ALERT_EMAIL_FROM", "")
+          recipient = os.getenv("ALERT_EMAIL_TO", "")
+
+          if all([host, username, password, sender, recipient]):
+              try:
+                  message = EmailMessage()
+                  message["Subject"] = "CEnT-S Watch FAILED"
+                  message["From"] = sender
+                  message["To"] = recipient
+
+                  message.set_content(
+                      "CEnT-S monitoring failed.\n"
+                      "Please check the GitHub Actions run."
+                  )
+
+                  context = ssl.create_default_context()
+
+                  if port == 465:
+                      with smtplib.SMTP_SSL(
+                          host, port, timeout=20, context=context
+                      ) as server:
+                          server.login(username, password)
+                          server.send_message(message)
+                  else:
+                      with smtplib.SMTP(
+                          host, port, timeout=20
+                      ) as server:
+                          server.starttls(context=context)
+                          server.login(username, password)
+                          server.send_message(message)
+
+              except Exception as error:
+                  print("Failure email error:", error)
+          PY
