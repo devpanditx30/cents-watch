@@ -524,6 +524,10 @@ def run_notification_test():
     print("ALL THREE NOTIFICATION TESTS PASSED!")
 def main():
 
+    if os.getenv("TEST_NOTIFICATIONS", "").lower() == "true":
+        run_notification_test()
+        return
+
     print("=" * 45)
     print("CEnT-S WATCH 2.0")
     print("=" * 45)
