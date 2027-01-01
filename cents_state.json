@@ -1,1 +1,105 @@
-{}
+{
+  "schema_version": 2,
+  "slots": {
+    "CENT@HOME|UNIVERSITÀ DEGLI STUDI DELLA CAMPANIA|CASERTA|12/01/2027": {
+      "label": "CENT@HOME | Università degli studi della Campania | CASERTA | 12/01/2027",
+      "state": "NOT LONGER AVAILABLE",
+      "open": false,
+      "notified": {
+        "ntfy": false,
+        "email": false,
+        "github": false
+      }
+    },
+    "CENT@HOME|SAPIENZA UNIVERSITÀ DI ROMA|ROMA|12/01/2027": {
+      "label": "CENT@HOME | Sapienza Università di Roma | ROMA | 12/01/2027",
+      "state": "NOT LONGER AVAILABLE",
+      "open": false,
+      "notified": {
+        "ntfy": false,
+        "email": false,
+        "github": false
+      }
+    },
+    "CENT@HOME|POLITECNICO DI MILANO|MILANO|12/01/2027": {
+      "label": "CENT@HOME | Politecnico di Milano | MILANO | 12/01/2027",
+      "state": "NOT BOOKABLE",
+      "open": false,
+      "notified": {
+        "ntfy": false,
+        "email": false,
+        "github": false
+      }
+    },
+    "CENT@HOME|UNIVERSITÀ DEGLI STUDI DI PADOVA|PADOVA|12/01/2027": {
+      "label": "CENT@HOME | Università degli studi di Padova | PADOVA | 12/01/2027",
+      "state": "NOT LONGER AVAILABLE",
+      "open": false,
+      "notified": {
+        "ntfy": false,
+        "email": false,
+        "github": false
+      }
+    },
+    "CENT@HOME|UNIVERSITÀ DEGLI STUDI DI BRESCIA|BRESCIA|12/01/2027": {
+      "label": "CENT@HOME | Università degli studi di Brescia | BRESCIA | 12/01/2027",
+      "state": "NOT LONGER AVAILABLE",
+      "open": false,
+      "notified": {
+        "ntfy": false,
+        "email": false,
+        "github": false
+      }
+    },
+    "CENT@HOME|UNIVERSITÀ CA' FOSCARI VENEZIA|VENEZIA|12/01/2027": {
+      "label": "CENT@HOME | Università Ca' Foscari Venezia | VENEZIA | 12/01/2027",
+      "state": "NOT LONGER AVAILABLE",
+      "open": false,
+      "notified": {
+        "ntfy": false,
+        "email": false,
+        "github": false
+      }
+    },
+    "CENT@UNI|UNIVERSITÀ DEGLI STUDI DI NAPOLI FEDERICO II|NAPOLI|12/01/2027": {
+      "label": "CENT@UNI | Università Degli Studi Di Napoli Federico II | NAPOLI | 12/01/2027",
+      "state": "NOT LONGER AVAILABLE",
+      "open": false,
+      "notified": {
+        "ntfy": false,
+        "email": false,
+        "github": false
+      }
+    },
+    "CENT@UNI|UNIVERSITA' DEGLI STUDI DI TRIESTE|TRIESTE|12/01/2027": {
+      "label": "CENT@UNI | Universita' Degli Studi di Trieste | TRIESTE | 12/01/2027",
+      "state": "NOT LONGER AVAILABLE",
+      "open": false,
+      "notified": {
+        "ntfy": false,
+        "email": false,
+        "github": false
+      }
+    },
+    "CENT@UNI|POLITECNICO DI TORINO|TORINO|12/01/2027": {
+      "label": "CENT@UNI | Politecnico di Torino | TORINO | 12/01/2027",
+      "state": "NOT LONGER AVAILABLE",
+      "open": false,
+      "notified": {
+        "ntfy": false,
+        "email": false,
+        "github": false
+      }
+    },
+    "CENT@UNI|POLITECNICO DI TORINO|TASHKENT|12/01/2027": {
+      "label": "CENT@UNI | Politecnico di Torino | TASHKENT | 12/01/2027",
+      "state": "NOT LONGER AVAILABLE",
+      "open": false,
+      "notified": {
+        "ntfy": false,
+        "email": false,
+        "github": false
+      }
+    }
+  }
+}
